@@ -1,5 +1,5 @@
 fonts-dejavu=2.37-6
-imagemagick=8:6.9.11.60+dfsg-1.6+deb12u15
+imagemagick=8:6.9.11.60+dfsg-1.6+deb12u16
 libreoffice-writer-nogui=4:7.4.7-1+deb12u14
 libtk8.6=8.6.13-2
 msitools=0.101+repack-1
