@@ -25,7 +25,7 @@ export interface DesignOut extends DesignIn {
 }
 export interface DesignSummary { id: string; name: string; category: string; status: "draft" | "approved"; updated_at: string; order_id: string | null; specs: DesignSpecs }
 export interface StudioBranding { business_name: string; address: string; phone: string; email: string; website: string; colors: string[]; logo_asset_id: string | null }
-export interface StudioPriceRule { paper: string; sides: string; color: "any" | "color" | "bw"; min_qty: number; unit_cents: number; per_m2: boolean }
+export interface StudioPriceRule { format_code: string; paper: string; sides: string; color: "any" | "color" | "bw"; min_qty: number; unit_cents: number; per_m2: boolean }
 export interface StudioCategoryPricing { enabled: boolean; rules: StudioPriceRule[]; finishes: Record<string, number> }
 export interface StudioPricing { categories: Record<string, StudioCategoryPricing> }
 export interface EstimateOut { configured: boolean; total_cents: number | null; detail: string }
@@ -54,3 +54,30 @@ export function starPoints(w: number, h: number): number[] {
   }
   return pts;
 }
+
+// ---- customer design requests (mirrors backend/models/design_requests.py) ----
+export type RequestStatus = "new" | "in_progress" | "proof_sent" | "changes_requested" | "approved" | "ordered" | "cancelled";
+export interface DesignRequestIn {
+  product: "business_cards" | "flyers"; format_code: string; sides: "Recto" | "Recto-verso"; quantity: number;
+  texts: Record<string, string>; instructions: string; customer_name: string; customer_phone: string; customer_email: string | null; website: string;
+}
+export interface DesignRequestCreatedOut { id: string; code: string; tracking_url: string }
+export interface RequestEvent { status: RequestStatus; at: string; by: string; comment: string }
+export interface DesignRequestPublicOut {
+  id: string; code: string; shop_name: string; shop_slug: string; product_name: string; format_label: string; sides: string; quantity: number;
+  status: RequestStatus; price_cents: number | null; proof_pages: DesignPage[]; proof_specs: DesignSpecs | null; customer_comment: string;
+  order_code: string | null; created_at: string; history: RequestEvent[];
+}
+export interface DesignDecisionIn { approve: boolean; comment: string }
+export interface DesignRequestOut {
+  id: string; code: string; shop_id: string; product: "business_cards" | "flyers"; product_name: string; format_code: string; format_label: string;
+  sides: string; quantity: number; texts: Record<string, string>; instructions: string; asset_ids: string[]; customer_name: string;
+  customer_phone: string; customer_email: string | null; status: RequestStatus; design_id: string | null; price_cents: number | null;
+  customer_comment: string; order_id: string | null; order_code: string | null; created_at: string; updated_at: string; history: RequestEvent[];
+}
+export interface SendProofIn { price_cents: number }
+export interface StartRequestOut { design_id: string }
+export const REQUEST_STATUS: Record<RequestStatus, string> = {
+  new: "Nouvelle demande", in_progress: "Maquette en cours", proof_sent: "BAT envoyé au client", changes_requested: "Modifications demandées",
+  approved: "BAT validé par le client", ordered: "Commandée", cancelled: "Annulée",
+};

@@ -5,8 +5,8 @@ import "@fontsource/lora/400.css"; import "@fontsource/lora/700.css";
 import { CSS_FONT, PT_TO_MM, assetUrl, starPoints, type DesignPage, type DesignSpecs } from "@/lib/studio-types";
 
 /** Lightweight SVG rendering of a design page (thumbnails, concept choices, print preview). */
-export function PageThumb({ page, specs, className, showGuides = false, testId }: {
-  page: DesignPage; specs: DesignSpecs; className?: string; showGuides?: boolean; testId?: string;
+export function PageThumb({ page, specs, className, showGuides = false, testId, assetSrc = assetUrl }: {
+  page: DesignPage; specs: DesignSpecs; className?: string; showGuides?: boolean; testId?: string; assetSrc?: (id: string) => string;
 }) {
   const { width_mm: w, height_mm: h, bleed_mm: b, safe_mm: s } = specs;
   const vb = showGuides ? `${-b} ${-b} ${w + 2 * b} ${h + 2 * b}` : `0 0 ${w} ${h}`;
@@ -27,7 +27,7 @@ export function PageThumb({ page, specs, className, showGuides = false, testId }
             for (let i = 0; i < p.length; i += 2) pts.push(`${el.x + p[i]},${el.y + p[i + 1]}`);
             return <polygon key={el.id} transform={t} points={pts.join(" ")} {...common} />;
           }
-          if (el.type === "image" && el.assetId) return <image key={el.id} transform={t} href={assetUrl(el.assetId)} x={el.x} y={el.y} width={el.w} height={el.h} preserveAspectRatio={el.fit === "stretch" ? "none" : "xMidYMid meet"} />;
+          if (el.type === "image" && el.assetId) return <image key={el.id} transform={t} href={assetSrc(el.assetId)} x={el.x} y={el.y} width={el.w} height={el.h} preserveAspectRatio={el.fit === "stretch" ? "none" : "xMidYMid meet"} />;
           if (el.type === "qr") return <g key={el.id} transform={t}><rect x={el.x} y={el.y} width={el.w} height={el.h} fill="#fff" stroke="#111" strokeWidth={0.3} /><text x={el.x + el.w / 2} y={el.y + el.h / 2} fontSize={Math.min(el.w, el.h) / 4} textAnchor="middle" dominantBaseline="middle">QR</text></g>;
           if (el.type === "text") {
             const size = (el.fontSize || 10) * PT_TO_MM;

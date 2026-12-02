@@ -130,19 +130,24 @@ def estimate(shop: dict, design: dict) -> EstimateOut:
     opts, qty = s.get("options", {}), int(s.get("quantity", 1))
     sides = opts.get("sides", "")
     ok = [r for r in cp["rules"] if (not r.get("paper") or r["paper"] == opts.get("paper", "")) and (not r.get("sides") or r["sides"] == sides)
+          and (not r.get("format_code") or r["format_code"] == s.get("format_code", ""))
           and r.get("color", "any") in ("any", s.get("color", "color")) and qty >= r.get("min_qty", 1)]
     if not ok:
         return EstimateOut(configured=False, total_cents=None, detail="Aucun tarif ne correspond à ces options (papier, impression, quantité)")
-    r = max(ok, key=lambda r: r.get("min_qty", 1))
+    r = max(ok, key=lambda r: (r.get("min_qty", 1), bool(r.get("format_code")), bool(r.get("paper")), bool(r.get("sides"))))
     area = float(s["width_mm"]) * float(s["height_mm"]) / 1_000_000
-    unit = round(r["unit_cents"] * area) if r.get("per_m2") else r["unit_cents"]
+    unit = r["unit_cents"] * area if r.get("per_m2") else r["unit_cents"]
     extras = sum(cents for opt, cents in (cp.get("finishes") or {}).items() if opt in opts.values())
-    total = (unit + extras) * qty
+    total = round((unit + extras) * qty)
     return EstimateOut(configured=True, total_cents=total, detail=f"{qty} × {(unit + extras) / 100:.2f} € (tarif dès {r.get('min_qty', 1)} ex.)")
 
 
 # ---------- assets ----------
 async def store_asset(p: Principal, shop_id: str, data: bytes, origin: str) -> AssetOut:
+    return await store_asset_raw(p.org_id or "", shop_id, data, origin, p.email)
+
+
+async def store_asset_raw(org_id: str, shop_id: str, data: bytes, origin: str, created_by: str) -> AssetOut:
     try:
         im = Image.open(io.BytesIO(data))
         im.load()
@@ -156,9 +161,9 @@ async def store_asset(p: Principal, shop_id: str, data: bytes, origin: str) -> A
         im.save(buf, "PNG")
         data, fmt = buf.getvalue(), "PNG"
     kind = "png" if fmt == "PNG" else "jpg"
-    key = await save_file(p.org_id or "", shop_id, data, kind)
-    asset = {"id": str(uuid.uuid4()), "org_id": p.org_id, "shop_id": shop_id, "storage_key": key, "mime": f"image/{'png' if kind == 'png' else 'jpeg'}",
-             "width": im.width, "height": im.height, "origin": origin, "created_at": now_utc(), "created_by": p.email}
+    key = await save_file(org_id, shop_id, data, kind)
+    asset = {"id": str(uuid.uuid4()), "org_id": org_id, "shop_id": shop_id, "storage_key": key, "mime": f"image/{'png' if kind == 'png' else 'jpeg'}",
+             "width": im.width, "height": im.height, "origin": origin, "created_at": now_utc(), "created_by": created_by}
     await db.studio_assets.insert_one(dict(asset))
     return AssetOut(id=asset["id"], width=im.width, height=im.height, mime=asset["mime"])
 
@@ -382,8 +387,11 @@ async def print_job(design_id: str, body: PrintJobIn, p: Principal = Depends(req
     shop = await shop_of(p, d["shop_id"])
     if not await org_can_take_orders(shop["org_id"]):
         raise HTTPException(status_code=402, detail="Abonnement inactif : impossible de créer une commande")
+    req = await db.design_requests.find_one({"id": d["request_id"], "org_id": p.org_id}, {"_id": 0}) if d.get("request_id") else None
+    if req and req["status"] != "approved":
+        raise HTTPException(status_code=409, detail="Le client n'a pas encore validé le bon à tirer")
     est = estimate(shop, d)
-    total = est.total_cents if est.configured else body.amount_cents
+    total = req["price_cents"] if req else est.total_cents if est.configured else body.amount_cents
     if total is None:
         raise HTTPException(status_code=422, detail="Indiquez le montant : aucun tarif du studio ne correspond à ce produit")
     data, paper, per_sheet = render_sheet_pdf(d, await asset_bytes(p.org_id or "", d["pages"]))
@@ -403,8 +411,9 @@ async def print_job(design_id: str, body: PrintJobIn, p: Principal = Depends(req
             "options": {"paper_size": paper, "color": d["specs"].get("color", "color"), "duplex": duplex, "copies": min(sheets, 100), "page_range": ""},
             "pages": len(d["pages"]), "copies": sheets, "sheets": sheets * (1 if duplex else len(d["pages"])), "unit_cents": 0, "subtotal_cents": total}
     order = {"id": order_id, "code": "", "org_id": shop["org_id"], "shop_id": shop["id"], "shop_name": shop["name"], "shop_slug": shop["slug"],
-             "customer_name": body.customer_name.strip() or "Création studio", "customer_phone": "", "customer_email": None, "notify": False,
-             "public_origin": "", "phone_digits": "", "note": f"Création studio « {d['name']} » — {est.detail if est.configured else 'montant saisi par la boutique'}",
+             "customer_name": (req or {}).get("customer_name") or body.customer_name.strip() or "Création studio",
+             "customer_phone": (req or {}).get("customer_phone", ""), "customer_email": (req or {}).get("customer_email"), "notify": False,
+             "public_origin": (req or {}).get("public_origin", ""), "phone_digits": (req or {}).get("phone_digits", ""), "note": f"Création studio « {d['name']} » — {est.detail if est.configured else 'montant saisi par la boutique'}",
              "lines": [line], "total_cents": total, "currency": "EUR", "total_ht_cents": total, "vat_cents": 0, "vat_rate_bp": 0, "discount_cents": 0,
              "promo_code": None, "status": "pending", "payment_status": "unpaid", "payment_method": None, "paid_at": None, "created_at": now,
              "updated_at": now, "history": [{"status": "pending", "at": now, "by": p.email}], "printer_plan": await org_printer_label(shop["org_id"]),
@@ -418,5 +427,8 @@ async def print_job(design_id: str, body: PrintJobIn, p: Principal = Depends(req
             if attempt == 4:
                 raise HTTPException(status_code=503, detail="Réessayez dans un instant")
     await db.studio_designs.update_one({"id": d["id"]}, {"$set": {"order_id": order_id}})
+    if req:
+        await db.design_requests.update_one({"id": req["id"]}, {"$set": {"status": "ordered", "order_id": order_id, "order_code": order["code"], "updated_at": now},
+                                                                 "$push": {"history": {"status": "ordered", "at": now, "by": p.email}}})
     await audit("studio.print_job", principal=p, resource_type="order", resource_id=order_id, details={"design": d["id"], "total_cents": total})
     return PrintJobOut(order_id=order_id, code=order["code"], total_cents=total, paper=paper, copies_per_sheet=per_sheet, sheets=sheets)

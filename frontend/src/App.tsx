@@ -26,6 +26,7 @@ import LegalPage from "@/pages/site/Legal";
 import Counter from "@/pages/dashboard/Counter";
 import ScanDownload from "@/pages/ScanDownload";
 import Roadmap from "@/pages/site/Roadmap";
+import DesignRequestTracking from "@/pages/DesignRequestTracking";
 import { initAnalytics } from "@/lib/analytics";
 
 initAnalytics();
@@ -42,6 +43,7 @@ export default function App() {
         <Route path="/s/:slug" element={<CustomerPortal />} />
         <Route path="/scan/:token" element={<ScanDownload />} />
         <Route path="/suivi" element={<Tracking />} />
+        <Route path="/creation/:requestId" element={<DesignRequestTracking />} />
         <Route path="/suivi/:code" element={<Tracking />} />
         <Route path="/superadmin" element={<SuperAdmin />} />
         <Route path="/superadmin/agents/:orgId" element={<SuperAdminAgent />} />

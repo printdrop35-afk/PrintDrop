@@ -3,7 +3,7 @@ import { useRef, useState, type ChangeEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { FileText, ImageIcon, Loader2, MapPin, Minus, Plus, Trash2, UploadCloud, Copy, ScanLine, Sparkles, Tag } from "lucide-react";
+import { FileText, ImageIcon, Loader2, MapPin, Minus, Plus, Trash2, UploadCloud, Copy, ScanLine, Sparkles, Tag , Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,6 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Logo } from "@/components/Logo";
 import { AiDocCreator } from "@/components/AiDocCreator";
+import { DesignRequestDialog } from "@/components/studio/DesignRequestDialog";
 import { apiGet, apiPost, apiUpload, errorMessage } from "@/lib/api";
 import { formatEUR, formatVat, tk } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -125,6 +126,7 @@ export default function CustomerPortal() {
   const [docs, setDocs] = useState<CartDoc[]>([]);
   const [uploading, setUploading] = useState(0);
   const [aiOpen, setAiOpen] = useState(false);
+  const [designOpen, setDesignOpen] = useState(false);
   const [services, setServices] = useState<ServicesIn>({ photocopy_bw: 0, photocopy_color: 0, scan_pages: 0 });
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -246,6 +248,13 @@ export default function CustomerPortal() {
               <span><span className="block font-heading font-semibold text-ink">Créer un document avec l'IA</span>
                 <span className="text-sm text-muted-foreground">CV, lettre, facture, devis, contrat… gratuit, puis imprimé ici</span></span>
             </button>
+            <button type="button" onClick={() => setDesignOpen(true)} data-testid="portal-choice-design"
+              className="flex w-full items-center gap-4 rounded-2xl border bg-white px-5 py-4 text-left shadow-sm transition-[border-color,box-shadow] hover:border-azure hover:shadow-md">
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-600"><Palette className="size-5" /></span>
+              <span><span className="block font-heading font-semibold text-ink">Commander une carte de visite ou un flyer</span>
+                <span className="text-sm text-muted-foreground">La boutique crée le design pour vous · prix sur devis</span></span>
+            </button>
+            <DesignRequestDialog slug={slug} open={designOpen} onOpenChange={setDesignOpen} />
             <AiDocCreator slug={slug} open={aiOpen} onOpenChange={setAiOpen}
               onDone={(upload) => { setDocs((prev) => [...prev, { upload, options: { ...DEFAULT_OPTIONS, paper_size: sizes.includes("A4") ? "A4" : sizes[0] ?? "A4" } }]); toast.success(`${upload.filename} ajouté à votre commande`); }} />
             <input ref={fileInput} type="file" multiple accept="application/pdf,image/png,image/jpeg,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="hidden" onChange={onFiles} data-testid="upload-file-input" />

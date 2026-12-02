@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { StarterPrices } from "@/components/studio/StarterPrices";
+import { DesignRequestsTab } from "@/components/studio/DesignRequestsTab";
+import type { DesignRequestOut } from "@/lib/studio-types";
 import { useDashboard } from "@/hooks/useDashboard";
 import { StudioWizard } from "@/components/studio/StudioWizard";
 import { PageThumb } from "@/components/studio/PageThumb";
@@ -19,6 +22,8 @@ export default function Studio() {
   const { shop, can } = useDashboard();
   const catalog = useQuery({ queryKey: ["studio-catalog", shop.id], queryFn: () => apiGet<StudioCatalogOut>(`/shops/${shop.id}/studio/catalog`) });
   const designs = useQuery({ queryKey: ["studio-designs", shop.id], queryFn: () => apiGet<DesignSummary[]>(`/shops/${shop.id}/studio/designs`) });
+  const requests = useQuery({ queryKey: ["studio-requests", shop.id], queryFn: () => apiGet<DesignRequestOut[]>(`/shops/${shop.id}/studio/requests`), refetchInterval: 30_000 });
+  const newRequests = (requests.data ?? []).filter((r) => r.status === "new" || r.status === "changes_requested" || r.status === "approved").length;
   const [cat, setCat] = useState<StudioCategory | null>(null);
   const cats = catalog.data?.categories ?? [];
   return (
@@ -33,6 +38,7 @@ export default function Studio() {
           <TabsTrigger value="create" data-testid="studio-tab-create">Créer</TabsTrigger>
           <TabsTrigger value="designs" data-testid="studio-tab-designs">Mes créations ({designs.data?.length ?? 0})</TabsTrigger>
           <TabsTrigger value="brand" data-testid="studio-tab-brand">Identité</TabsTrigger>
+          <TabsTrigger value="requests" data-testid="studio-tab-requests">Demandes clients{newRequests ? ` (${newRequests})` : ""}</TabsTrigger>
           {can("pricing:edit") && <TabsTrigger value="prices" data-testid="studio-tab-prices">Tarifs du studio</TabsTrigger>}
         </TabsList>
         <TabsContent value="create" className="mt-5">
@@ -55,6 +61,7 @@ export default function Studio() {
             </div>
           )}
         </TabsContent>
+        <TabsContent value="requests" className="mt-5"><DesignRequestsTab shopId={shop.id} /></TabsContent>
         <TabsContent value="brand" className="mt-5"><BrandingForm shopId={shop.id} /></TabsContent>
         {can("pricing:edit") && <TabsContent value="prices" className="mt-5">{catalog.data && <PricingForm shopId={shop.id} cats={cats} />}</TabsContent>}
       </Tabs>
@@ -129,6 +136,7 @@ function PricingForm({ shopId, cats }: { shopId: string; cats: StudioCategory[] 
   const updRule = (code: string, i: number, patch: Partial<StudioPriceRule>) => upd(code, { rules: catP(code).rules.map((r, j) => (j === i ? { ...r, ...patch } : r)) });
   return (
     <div className="space-y-4" data-testid="studio-pricing-form">
+      <StarterPrices shopId={shopId} current={v} />
       <p className="text-sm text-muted-foreground">Aucun prix n'est inventé : sans tarif, le studio demande le montant au moment de créer la commande. Le tarif retenu est celui qui correspond au papier, à l'impression, à la couleur et au palier de quantité le plus élevé atteint.</p>
       {cats.map((c) => {
         const cp = catP(c.code);
@@ -141,7 +149,8 @@ function PricingForm({ shopId, cats }: { shopId: string; cats: StudioCategory[] 
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={cp.enabled} onChange={(e) => upd(c.code, { enabled: e.target.checked })} data-testid={`studio-price-${c.code}-enabled`} /> Proposé dans le studio</label>
             </div>
             {cp.rules.map((r, i) => (
-              <div key={i} className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-6">
+              <div key={i} className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-7">
+                <select value={r.format_code} onChange={(e) => updRule(c.code, i, { format_code: e.target.value })} className="h-9 rounded-md border bg-background px-2 text-sm" aria-label="Format"><option value="">Tout format</option>{c.formats.map((f) => <option key={f.code} value={f.code}>{f.label}</option>)}</select>
                 <select value={r.paper} onChange={(e) => updRule(c.code, i, { paper: e.target.value })} className="h-9 rounded-md border bg-background px-2 text-sm"><option value="">Tout papier</option>{papers.map((x) => <option key={x}>{x}</option>)}</select>
                 <select value={r.sides} onChange={(e) => updRule(c.code, i, { sides: e.target.value })} className="h-9 rounded-md border bg-background px-2 text-sm"><option value="">Recto ou R/V</option><option>Recto</option><option>Recto-verso</option></select>
                 <select value={r.color} onChange={(e) => updRule(c.code, i, { color: e.target.value as StudioPriceRule["color"] })} className="h-9 rounded-md border bg-background px-2 text-sm"><option value="any">Couleur ou N&B</option><option value="color">Couleur</option><option value="bw">N&B</option></select>
@@ -151,7 +160,7 @@ function PricingForm({ shopId, cats }: { shopId: string; cats: StudioCategory[] 
                   <button type="button" className="text-rose-600 hover:underline" onClick={() => upd(c.code, { rules: cp.rules.filter((_, j) => j !== i) })}>Retirer</button></div>
               </div>
             ))}
-            <Button variant="outline" size="sm" className="mt-3" onClick={() => upd(c.code, { rules: [...cp.rules, { paper: "", sides: "", color: "any", min_qty: 1, unit_cents: 0, per_m2: c.code === "posters" }] })} data-testid={`studio-price-${c.code}-add`}>+ Ajouter un tarif (€ TTC / ex.)</Button>
+            <Button variant="outline" size="sm" className="mt-3" onClick={() => upd(c.code, { rules: [...cp.rules, { format_code: "", paper: "", sides: "", color: "any", min_qty: 1, unit_cents: 0, per_m2: c.code === "posters" }] })} data-testid={`studio-price-${c.code}-add`}>+ Ajouter un tarif (€ TTC / ex.)</Button>
             {finishOpts.length > 0 && cp.rules.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-3 text-xs">{finishOpts.filter((x) => !["Aucune", "Non", "Même papier"].includes(x)).map((x) => (
                 <label key={x} className="flex items-center gap-1">{x} + <Input type="number" min={0} step="0.01" className="h-8 w-20" value={(cp.finishes[x] ?? 0) / 100} onChange={(e) => upd(c.code, { finishes: { ...cp.finishes, [x]: Math.round(Number(e.target.value) * 100) } })} /> €/ex.</label>

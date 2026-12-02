@@ -102,11 +102,12 @@ class StudioBranding(BaseModel):
 
 
 class StudioPriceRule(BaseModel):
+    format_code: str = Field(default="", max_length=20)  # "" = any format
     paper: str = Field(default="", max_length=60)  # "" = any paper
     sides: str = Field(default="", max_length=20)  # "" = any
     color: Literal["any", "color", "bw"] = "any"
     min_qty: int = Field(default=1, ge=1, le=100000)
-    unit_cents: int = Field(ge=0, le=10_000_000)  # per copy, or per m² when per_m2
+    unit_cents: float = Field(ge=0, le=10_000_000)  # per copy (fractions of a cent allowed for pack prices), or per m² when per_m2
     per_m2: bool = False
 
 
