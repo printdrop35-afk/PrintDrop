@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
 import DashboardLayout from "@/components/DashboardLayout";
@@ -7,6 +8,8 @@ import CustomerPortal from "@/pages/CustomerPortal";
 import Tracking from "@/pages/Tracking";
 import SuperAdmin from "@/pages/SuperAdmin";
 import SuperAdminAgent from "@/pages/SuperAdminAgent";
+import Studio from "@/pages/dashboard/Studio";
+const StudioEditorPage = lazy(() => import("@/pages/dashboard/StudioEditorPage"));
 import Orders from "@/pages/dashboard/Orders";
 import Pricing from "@/pages/dashboard/Pricing";
 import ShopSettings from "@/pages/dashboard/ShopSettings";
@@ -55,6 +58,8 @@ export default function App() {
           <Route path="comptoir" element={<Counter />} />
           <Route path="equipe" element={<Team />} />
           <Route path="journal" element={<Audit />} />
+          <Route path="studio" element={<Studio />} />
+          <Route path="studio/:designId" element={<Suspense fallback={<p className="text-sm text-muted-foreground">Chargement de l'éditeur…</p>}><StudioEditorPage /></Suspense>} />
         </Route>
         <Route path="/contact" element={<Contact />} />
         <Route path="/roadmap" element={<Roadmap />} />

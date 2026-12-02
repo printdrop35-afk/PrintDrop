@@ -33,7 +33,7 @@ export const COMPANY_PENDING = {
   rcsCity: "Rennes" as string | null, // greffe d'immatriculation (RCS de …)
   vatNumber: null as string | null, // n° TVA intracommunautaire
   publicationDirector: null as string | null, // directeur de la publication
-  publicEmail: null as string | null, // e-mail affiché publiquement
+  publicEmail: "contact@printdrop.fr" as string | null, // e-mail affiché publiquement
   phone: null as string | null,
   host: null as string | null, // hébergeur : nom, adresse, téléphone
   documentRetention: "supprimés automatiquement dès que la commande est retirée ou annulée" as string | null,

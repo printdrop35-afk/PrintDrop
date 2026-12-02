@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, Navigate, NavLink, Outlet } from "react-router-dom";
-import { BarChart3, ClipboardList, CreditCard, ListOrdered, Rocket, Euro, LogOut, Menu, Printer, QrCode, ScrollText, Users, Store, Loader2 } from "lucide-react";
+import { BarChart3, ClipboardList, CreditCard, ListOrdered, Rocket, Euro, LogOut, Menu, Printer, QrCode, ScrollText, Users, Store, Loader2, Palette } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Logo } from "@/components/Logo";
@@ -16,6 +16,7 @@ const NAV: { to: string; key: MessageKey; icon: typeof ClipboardList; perm: stri
   { to: "/dashboard", key: "nav.orders", icon: ClipboardList, perm: "orders:read", testId: "nav-orders" },
   { to: "/dashboard/demarrage", key: "nav.onboarding", icon: Rocket, perm: "shop:edit", testId: "nav-onboarding" },
   { to: "/dashboard/comptoir", key: "nav.counter", icon: Store, perm: "orders:update", testId: "nav-counter" },
+  { to: "/dashboard/studio", key: "nav.studio", icon: Palette, perm: "orders:update", testId: "nav-studio" },
   { to: "/dashboard/file-impression", key: "nav.queue", icon: ListOrdered, perm: "orders:read", testId: "nav-queue" },
   { to: "/dashboard/rapports", key: "nav.reports", icon: BarChart3, perm: "reports:read", testId: "nav-reports" },
   { to: "/dashboard/tarifs", key: "nav.pricing", icon: Euro, perm: "shop:read", testId: "nav-pricing" },

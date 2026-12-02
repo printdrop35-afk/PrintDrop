@@ -215,3 +215,14 @@ backend/tests/test_stage1.py — auth, pricing, upload validation, token binding
 - organizations.phone / .siret: GET/PATCH /api/org/profile (PATCH owner-only billing:manage; SIREN 9 or SIRET 14 digits). Card « Entreprise » on /dashboard/boutique. Shown on super-admin list (Téléphone) and Agent page.
 - GET /api/org/ai-docs/usage → {created, in_orders, printed, since} for the current month (APP_TZ month start); card on /dashboard (Commandes). printed = AI doc in an order with status ready/picked_up.
 - GET /api/admin/organizations?q= — server-side search (company, Agent name/e-mail, phone, SIRET; regex-escaped, 200 max) + search box on /superadmin.
+
+## Studio de création graphique IA (/dashboard/studio, perm orders:update to create; pricing:edit for studio prices)
+- 10 categories (lib/studio_catalog.py): business_cards, flyers, leaflets, brochures, posters, menus, stationery, stickers, tickets, stamps — formats (mm), bleed/safe, relevant options; custom size allowed. 8 template styles (build_template = template library AND AI fallback), editable elements only (text/rect/ellipse/line/triangle/star/image/qr), units mm, fontSize pt.
+- Wizard (StudioWizard): specs → info (pre-filled from shop branding) + style + prompt → « Générer 3 propositions IA » (Claude claude-sonnet-5-5 JSON layout, sanitised; on failure → templates) or « Partir d'un modèle » → creates design → editor.
+- Editor (StudioEditorPage, react-konva 19.2, lazy-loaded): drag/resize/rotate, text/font/size/colour/align, shapes, images upload, AI image (Gemini gemini-3.1-flash-image-preview, stored as asset), QR, duplicate/delete/front/back, align to page, undo/redo (Ctrl+Z), zoom, pages (Recto/Verso/Pages), background, warnings (overflow, safe area, <150 dpi, [à compléter], <6pt).
+- Print preview (BAT): dimensions, bleed/trim/safe guides, warnings, PDF downloads (product: bleed + crop marks; sheet: A4/A3 imposition N-up with crop marks, verso mirrored), approve (any later edit resets to draft), « Créer le travail d'impression » → normal pending order in Commandes (source=studio, document=sheet PDF, line copies = sheets) — NEVER sent to a printer automatically.
+- PDF: reportlab vector text (TTF Poppins/Montserrat/Playfair/Lora in backend/assets/fonts + Helvetica/Times), vector shapes/QR, RGB (no CMYK claimed).
+- Pricing: shops.studio_pricing.categories[code] {enabled, rules[{paper,sides,color,min_qty,unit_cents,per_m2}], finishes{option:cents}}; estimate = best matching rule (highest min_qty) × qty + finishes; none → agent types amount. No default prices.
+- Branding: shops.studio_branding (name, address, phone, email, website, colors, logo_asset_id). Assets: studio_assets (GridFS), GET /api/studio/assets/{id} org-scoped.
+- AI usage cap: studio_usage per org per UTC day, STUDIO_AI_DAILY_LIMIT (default 100) shared by concepts + images; 429 when reached.
+- All studio queries scoped by org_id (+shop via shops.org_id); other orgs get 404.
