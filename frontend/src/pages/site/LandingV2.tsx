@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   ArrowRight, BarChart3, Calculator, CheckCircle2, ChevronDown, Clock, Download, FileText, ImageIcon, KeyRound, ListOrdered,
   MessageCircle, Phone, Printer, QrCode, Quote, ShieldCheck, Smartphone, Store, Timer, Usb, Users,
+  Inbox, Lock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,8 +22,18 @@ import type { ContactIn, ContactOut, PublicAgentVersionOut, PublicPlanOut } from
 
 const STEPS = [
   { icon: QrCode, title: "Le client scanne le QR code", text: "Affiché au comptoir ou en vitrine. Aucun compte ni application à installer." },
-  { icon: FileText, title: "Il envoie ses documents", text: "PDF, Word, photos depuis son téléphone. Il choisit format, couleur et exemplaires et voit le prix calculé selon vos tarifs." },
-  { icon: Printer, title: "Vous imprimez, il récupère", text: "La commande arrive dans votre file. Vous lancez l'impression et le client est prévenu quand c'est prêt." },
+  { icon: FileText, title: "Il sélectionne et envoie ses documents", text: "PDF, Word ou photos depuis son téléphone, avec format, couleur et nombre d'exemplaires. Le prix s'affiche selon vos tarifs." },
+  { icon: Inbox, title: "La boutique reçoit la commande", text: "La commande arrive dans votre espace boutique avec les documents et le prix déjà calculé." },
+  { icon: Printer, title: "L'agent vérifie et imprime", text: "Votre équipe contrôle le document puis lance l'impression. Le client est prévenu quand c'est prêt." },
+];
+
+const BENEFITS6 = [
+  { icon: Smartphone, title: "Commandes depuis smartphone", text: "Vos clients commandent en scannant votre QR code, sans application.", tone: "bg-blue-50 text-blue-600 ring-blue-100" },
+  { icon: FileText, title: "Réception des documents en ligne", text: "Les fichiers arrivent directement dans votre espace, sans clé USB ni e-mail.", tone: "bg-cyan-50 text-cyan-700 ring-cyan-100" },
+  { icon: Printer, title: "Gestion des impressions", text: "Lancez et suivez les impressions depuis votre espace boutique.", tone: "bg-orange-50 text-orange-600 ring-orange-100" },
+  { icon: Calculator, title: "Calcul automatique des tarifs", text: "Le prix est calculé selon les tarifs que vous avez configurés.", tone: "bg-emerald-50 text-emerald-600 ring-emerald-100" },
+  { icon: BarChart3, title: "Suivi et gestion des commandes", text: "Statuts, paiements au comptoir et historique au même endroit.", tone: "bg-amber-50 text-amber-600 ring-amber-100" },
+  { icon: Lock, title: "Gestion confidentielle des documents", text: "Documents privés, accessibles par lien sécurisé et supprimés après le retrait.", tone: "bg-rose-50 text-rose-600 ring-rose-100" },
 ];
 
 const FEATURES = [
@@ -94,23 +105,24 @@ export default function LandingV2() {
                 <Store className="size-3.5" /> Imprimeries · Reprographies · Cybercafés
               </p>
               <h1 className="mt-6 font-heading text-[2.6rem] leading-[1.05] font-bold text-ink sm:text-6xl" data-testid="hero-title">
+                Facilitez l'impression de vos clients grâce au <span className="text-azure">QR code.</span>
                 Logiciel de gestion<br />pour cybercafé<br />et reprographie. <span className="text-azure">Plus rapide.</span>
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
-                Permettez à vos clients d'envoyer leurs documents directement depuis leur smartphone. Simplifiez les commandes d'impression,
-                gagnez du temps au comptoir et modernisez votre activité.
+                Vos clients envoient leurs documents depuis leur smartphone. Vous recevez les commandes et gérez les impressions directement depuis votre espace boutique.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link to="/inscription" onClick={() => track("Signup CTA", { from: "hero" })} className={cn(buttonVariants({ size: "lg" }), "h-12 px-6 text-base")} data-testid="hero-cta-trial">
-                  Essai gratuit 14 jours <ArrowRight className="size-4" />
+                <Link to="/inscription" onClick={() => track("Signup CTA", { from: "hero" })} className={cn(buttonVariants({ size: "lg" }), "h-13 px-7 text-base font-semibold shadow-[0_12px_28px_-10px_rgba(11,99,246,0.65)] transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-10px_rgba(11,99,246,0.75)]")} data-testid="hero-cta-trial">
+                  Créer mon espace boutique <ArrowRight className="size-4" />
                 </Link>
                 <Link to={`/s/${SITE_CONFIG.demoShop.slug}`} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 px-6 text-base")} data-testid="hero-cta-portal">
-                  Essayer le portail client
+                  Voir la démonstration
                 </Link>
                 <a href="#demo" className="inline-flex h-12 items-center gap-2 rounded-md px-3 text-base font-medium text-azure underline-offset-4 transition-colors hover:text-ink hover:underline" data-testid="hero-cta-demo">
                   Réserver une démo de 15 min
                 </a>
               </div>
+              <p className="mt-3 text-sm font-medium text-emerald-700" data-testid="hero-trial-note">14 jours d'essai gratuit pour découvrir PrintDrop.</p>
               <p className="mt-4 text-sm text-slate-500">Sans carte bancaire · Sans engagement · Paiement au comptoir pour vos clients</p>
             </div>
             <PhoneDemo />
@@ -133,17 +145,25 @@ export default function LandingV2() {
           <div className="mx-auto grid max-w-7xl gap-8 px-5 py-14 sm:px-8 md:grid-cols-[1fr_1.4fr] md:items-center">
             <h2 className="font-heading text-3xl font-bold text-ink">Qu'est-ce que PrintDrop ?</h2>
             <p className="text-lg leading-relaxed text-slate-600" data-testid="what-is">
-              PrintDrop est une solution digitale de gestion des commandes et d'impression par QR code pour les professionnels de l'impression.
+              PrintDrop est conçu pour les cybercafés, les reprographies et les boutiques de photocopie.
               Vos clients déposent leurs documents en ligne, vous recevez des commandes complètes avec le prix déjà calculé, et vous les imprimez en un clic.
             </p>
           </div>
+          <ul className="mx-auto grid max-w-7xl gap-4 px-5 pb-14 sm:grid-cols-2 sm:px-8 lg:grid-cols-3" data-testid="benefits-grid">
+            {BENEFITS6.map((b, i) => (
+              <li key={b.title} className="flex gap-4 rounded-xl border bg-white p-5 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-azure/30" data-testid={`benefit-${i}`}>
+                <span className={cn("grid size-11 shrink-0 place-items-center rounded-xl ring-1", b.tone)}><b.icon className="size-5" aria-hidden="true" /></span>
+                <div><h3 className="font-semibold text-ink">{b.title}</h3><p className="mt-1 text-sm leading-relaxed text-slate-600">{b.text}</p></div>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* HOW IT WORKS */}
         <section id="comment-ca-marche" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-20 sm:px-8">
           <p className="text-xs font-semibold tracking-[0.15em] text-azure uppercase">Comment ça marche</p>
-          <h2 className="mt-3 max-w-2xl font-heading text-3xl font-bold text-ink sm:text-4xl">Trois étapes, du téléphone du client à votre imprimante.</h2>
-          <ol className="mt-12 grid gap-5 md:grid-cols-3">
+          <h2 className="mt-3 max-w-2xl font-heading text-3xl font-bold text-ink sm:text-4xl">Comment ça marche ?</h2>
+          <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((s, i) => (
               <li key={s.title} className="relative rounded-xl border bg-white p-6 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-azure/30" data-testid={`step-${i + 1}`}>
                 <span className="font-mono text-sm font-semibold text-azure">0{i + 1}</span>
@@ -295,9 +315,10 @@ export default function LandingV2() {
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-5 py-14 sm:px-8">
             <h2 className="max-w-xl font-heading text-3xl font-bold text-white">Modernisez votre comptoir dès aujourd'hui.</h2>
             <div className="flex flex-wrap gap-3">
-              <Link to="/inscription" onClick={() => track("Signup CTA", { from: "footer-cta" })} className={cn(buttonVariants({ size: "lg" }), "h-12 bg-white px-6 text-azure hover:bg-slate-100")} data-testid="cta-trial">Essai gratuit 14 jours</Link>
+              <Link to="/inscription" onClick={() => track("Signup CTA", { from: "footer-cta" })} className={cn(buttonVariants({ size: "lg" }), "h-12 bg-white px-6 text-azure hover:bg-slate-100")} data-testid="cta-trial">Essai gratuit 14 jours <ArrowRight className="size-4" /></Link>
               <a href="#demo" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 border-white/60 bg-transparent px-6 text-white hover:bg-white/10 hover:text-white")} data-testid="cta-demo">Réserver une démo de 15 min</a>
             </div>
+            <p className="mt-3 text-sm text-white/85" data-testid="cta-trial-note">14 jours d'essai gratuit pour découvrir PrintDrop.</p>
           </div>
         </section>
       </main>

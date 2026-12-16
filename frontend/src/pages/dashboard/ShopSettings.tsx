@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
-import { Copy, ExternalLink, Plus, Printer } from "lucide-react";
+import { Copy, ExternalLink, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,6 +14,7 @@ import { ME_KEY } from "@/hooks/useMe";
 import { apiPatch, apiPost, errorMessage } from "@/lib/api";
 import type { ShopCreateIn, ShopOut, ShopUpdateIn } from "@/lib/types";
 import { OrgProfileCard } from "@/components/OrgProfile";
+import { PosterActions } from "@/components/PosterActions";
 
 function NewShopDialog() {
   const qc = useQueryClient();
@@ -102,7 +103,7 @@ export default function ShopSettings() {
         </section>
 
         <section>
-          <div className="print-area rounded-3xl border-2 border-ink bg-white p-8 text-center shadow-xl" data-testid="qr-poster">
+          <div className="rounded-3xl border-2 border-ink bg-white p-8 text-center shadow-xl" data-testid="qr-poster">
             <img src={BRAND.logo.light} alt="PrintDrop" width={180} height={60} className="mx-auto mb-5 h-12 w-auto select-none" draggable={false} data-testid="qr-poster-logo" />
             <p className="text-xs font-semibold tracking-[0.2em] text-azure uppercase">Impression sans contact</p>
             <h2 className="mt-2 text-3xl font-bold text-ink">{form.name}</h2>
@@ -116,7 +117,7 @@ export default function ShopSettings() {
             </ol>
             <p className="mt-6 text-xs text-slate-500">printdrop.fr</p>
           </div>
-          <Button className="mt-4 w-full" onClick={() => window.print()} data-testid="print-qr-poster-button"><Printer className="size-4" /> Imprimer l'affiche</Button>
+          <PosterActions shopId={shop.id} portalUrl={portalUrl} />
         </section>
       </div>
       <OrgProfileCard editable={can("billing:manage")} />

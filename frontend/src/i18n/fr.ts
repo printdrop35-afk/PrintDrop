@@ -56,6 +56,7 @@ export const fr = {
   "nav.pricing": "Tarifs & services",
   "nav.shop": "Boutique & QR code",
   "nav.team": "Équipe",
+  "nav.studio": "Studio graphique IA",
   "nav.audit": "Journal d'audit",
   "nav.devices": "Imprimantes et périphériques",
   "nav.reports": "Rapports",
