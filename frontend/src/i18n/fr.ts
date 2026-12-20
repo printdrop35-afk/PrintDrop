@@ -12,6 +12,7 @@ export const fr = {
   "payment.paid_online": "Payé en ligne",
   "method.cash": "Espèce",
   "method.card_terminal": "Carte",
+  "method.bank_transfer": "Virement bancaire",
   "role.owner": "Propriétaire",
   "role.manager": "Gérant",
   "role.operator": "Opérateur",

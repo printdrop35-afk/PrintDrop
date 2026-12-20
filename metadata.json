@@ -1,0 +1,5 @@
+{
+  "name": "PrintDrop",
+  "description": "Logiciel de gestion pour cybercafés et reprographies : réception de documents par QR code, tarification, file d'impression et studio de création.",
+  "requestFramePermissions": []
+}

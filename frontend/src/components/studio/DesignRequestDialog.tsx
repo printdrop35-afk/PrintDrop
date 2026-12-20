@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { csrfHeaders } from "@/lib/api";
 import type { DesignRequestCreatedOut, DesignRequestIn } from "@/lib/studio-types";
 
 const PRODUCTS = {
@@ -31,7 +32,12 @@ export function DesignRequestDialog({ slug, open, onOpenChange }: { slug: string
       const fd = new FormData();
       fd.append("data", JSON.stringify(body));
       files.forEach((f) => fd.append("files", f));
-      const r = await fetch(`/api/public/shops/${slug}/design-requests`, { method: "POST", body: fd });
+      const r = await fetch(`/api/public/shops/${slug}/design-requests`, {
+        method: "POST",
+        body: fd,
+        headers: csrfHeaders(),
+        credentials: "include",
+      });
       const out = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(typeof out.detail === "string" ? out.detail : "Envoi impossible, réessayez");
       return out as DesignRequestCreatedOut;

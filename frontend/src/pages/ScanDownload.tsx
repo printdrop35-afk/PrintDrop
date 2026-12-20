@@ -29,7 +29,10 @@ export default function ScanDownload() {
             {!s.available ? (
               <p className="rounded-lg bg-slate-50 p-3 text-sm text-muted-foreground" data-testid="scan-download-deleted">Ce scan a été supprimé (24 h après le premier téléchargement).</p>
             ) : !s.paid ? (
-              <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900" data-testid="scan-download-unpaid">Le scan sera disponible dès le paiement au comptoir.</p>
+              <div className="space-y-1.5 rounded-lg bg-amber-50 p-3 text-sm text-amber-900" data-testid="scan-download-unpaid">
+                <p className="font-medium">Le scan sera disponible dès confirmation du paiement.</p>
+                <p className="text-xs">Le paiement s'effectue par virement bancaire. Merci de contacter votre magasin pour obtenir les coordonnées bancaires et les instructions de paiement.</p>
+              </div>
             ) : (
               <a href={`/api/public/scans/${encodeURIComponent(token)}/file`} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-azure font-semibold text-white transition-colors hover:bg-azure/90" data-testid="scan-download-button">
                 <Download className="size-5" /> Télécharger ({s.kind.toUpperCase()})

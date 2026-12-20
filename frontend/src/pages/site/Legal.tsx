@@ -102,8 +102,6 @@ export default function LegalPage({ slug: forced }: { slug?: LegalSlug }) {
   const params = useParams();
   const slug = (forced ?? params.doc) as LegalSlug;
   const meta = LEGAL_LINKS.find((l) => l.slug === slug);
-  if (!meta) return <Navigate to="/" replace />;
-  const Body = DOCS[slug];
   const seoBySlug: Record<LegalSlug, { title: string; description: string }> = {
     "mentions-legales": {
       title: "Mentions légales — PrintDrop",
@@ -122,7 +120,9 @@ export default function LegalPage({ slug: forced }: { slug?: LegalSlug }) {
       description: "Information sur les cookies utilisés par PrintDrop : aucun cookie publicitaire ni de mesure d'audience.",
     },
   };
-  useSeo({ ...seoBySlug[slug], path: `/${slug}`, robots: "index,follow" });
+  useSeo({ ...(seoBySlug[slug] ?? seoBySlug["mentions-legales"]), path: `/${slug || ""}`, robots: "index,follow" });
+  if (!meta) return <Navigate to="/" replace />;
+  const Body = DOCS[slug];
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />

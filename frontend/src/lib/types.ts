@@ -51,6 +51,8 @@ export interface MeOut {
 }
 export interface RegisterIn { org_name: string; shop_name: string; city: string; owner_name: string; email: string; password: string }
 export interface LoginIn { email: string; password: string }
+export interface SetupStatusOut { setup_required: boolean; locked: boolean; token_configured: boolean }
+export interface SuperadminSetupIn { setup_token: string; name: string; email: string; password: string }
 export interface ShopCreateIn { name: string; city: string; address: string }
 export interface ShopUpdateIn { name?: string; city?: string; address?: string; accepting_orders?: boolean }
 
@@ -105,7 +107,7 @@ export interface OrderOut {
   created_at: string; updated_at: string; history: StatusEvent[]; purged_at?: string | null; copy_job?: CopyJobOut | null; printer_plan?: string;
 }
 export interface OrderStatusIn { status: OrderStatus ; confirm_code?: string }
-export interface OrderPayIn { method: "cash" | "card_terminal" }
+export interface OrderPayIn { method: "cash" | "card_terminal" | "bank_transfer" }
 export interface DownloadLinkOut { url: string; expires_at: number }
 export interface ShopStatsOut {
   orders_today: number; pending: number; printing: number; ready: number; revenue_today_cents: number; unpaid_cents: number;
@@ -228,9 +230,7 @@ export interface PlatformSettingsIn {
   shop_vat_rate_bp: number; subscription_vat_rate_bp: number; trial_days: number; grace_days: number;
   company_name: string; company_address: string; company_siret: string; company_vat_number: string; company_email: string;
 }
-export interface PlatformSettingsOut extends PlatformSettingsIn { payment_provider: string; payment_configured: boolean; payment_mode: "test" | "live" | "none" }
-export interface CheckoutIn { plan_code: string; period: BillingPeriod }
-export interface CheckoutOut { invoice_id: string; checkout_url: string }
+export type PlatformSettingsOut = PlatformSettingsIn;
 export interface TrackingConfigOut { ads_purchase_send_to: string; ads_signup_send_to: string }
 export interface InvoiceOut {
   id: string; number: string | null; status: "pending" | "paid" | "failed" | "canceled" | "expired"; plan_code: string; plan_name: string;
@@ -238,7 +238,7 @@ export interface InvoiceOut {
   period_start: string | null; period_end: string | null; created_at: string; paid_at: string | null; buyer_name: string; seller: Record<string, string>;
 }
 export interface BillingOverviewOut {
-  subscription: SubscriptionOut; payment_configured: boolean; payment_mode: "test" | "live" | "none"; plans: PlanOut[];
+  subscription: SubscriptionOut; plans: PlanOut[];
   invoices: InvoiceOut[]; usage_shops: number; usage_printers: number; usage_staff: number;
 }
 export interface AdminSubscriptionIn { plan_code?: string; period?: BillingPeriod; status?: "trialing" | "active" | "canceled"; period_end?: string }

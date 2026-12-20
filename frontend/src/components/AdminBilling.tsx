@@ -9,7 +9,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { apiGet, apiPatch, apiPut, errorMessage } from "@/lib/api";
 import { formatEUR, tk } from "@/i18n";
-import { cn } from "@/lib/utils";
 import type { AdminOrgOut, AdminSubscriptionIn, PlanIn, PlanOut, PlatformSettingsIn, PlatformSettingsOut, SubscriptionOut } from "@/lib/types";
 
 const euros = (c: number | null) => (c === null ? "" : (c / 100).toFixed(2).replace(".", ","));
@@ -67,9 +66,6 @@ function SettingsEditor({ s }: { s: PlatformSettingsOut }) {
   );
   return (
     <div className="space-y-4 rounded-2xl border bg-card p-5" data-testid="admin-settings">
-      <div className={cn("rounded-xl p-3 text-sm", s.payment_configured ? "bg-emerald-50 text-emerald-900" : "bg-amber-50 text-amber-900")} data-testid="admin-payment-status">
-        Prestataire : {s.payment_provider} — {s.payment_configured ? `configuré (mode ${s.payment_mode === "live" ? "réel" : "test"})` : "non configuré : aucun paiement possible"}
-      </div>
       <div className="grid gap-3 sm:grid-cols-4">
         <label className="text-xs">TVA prix boutiques (%)<Input value={d.shopVat} onChange={(e) => setD({ ...d, shopVat: e.target.value })} className="h-9 font-mono" data-testid="admin-settings-shop-vat" /></label>
         <label className="text-xs">TVA abonnements (%)<Input value={d.subVat} onChange={(e) => setD({ ...d, subVat: e.target.value })} className="h-9 font-mono" data-testid="admin-settings-sub-vat" /></label>

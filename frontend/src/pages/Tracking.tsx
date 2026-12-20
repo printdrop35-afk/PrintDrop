@@ -2,7 +2,7 @@ import { PoweredBy } from "@/components/site/SiteChrome";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Check, CircleX, RefreshCw, Clock } from "lucide-react";
+import { Check, CircleX, RefreshCw, Clock, Landmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -109,13 +109,21 @@ export default function Tracking() {
               </p>
             </div>
 
-            <div className={cn("flex items-center justify-between rounded-2xl p-5", order.payment_status === "unpaid" ? "bg-ink text-white" : "border bg-emerald-50 text-emerald-900")} data-testid="track-payment-banner">
-              <div>
-                <p className="text-sm opacity-80">{order.payment_status === "unpaid" ? "À régler au comptoir" : "Commande réglée"}</p>
-                <p className="font-mono text-2xl font-bold" data-testid="track-total">{formatEUR(order.total_cents)} <span className="font-sans text-xs font-normal opacity-70">TTC</span></p>
-                {order.vat_cents !== null && order.total_ht_cents !== null && <p className="text-xs opacity-70" data-testid="track-vat">HT {formatEUR(order.total_ht_cents)} · TVA {formatEUR(order.vat_cents)}</p>}
+            <div className={cn("space-y-3 rounded-2xl p-5", order.payment_status === "unpaid" ? "bg-ink text-white" : "border bg-emerald-50 text-emerald-900")} data-testid="track-payment-banner">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm opacity-80">{order.payment_status === "unpaid" ? "À régler par virement bancaire" : "Commande réglée"}</p>
+                  <p className="font-mono text-2xl font-bold" data-testid="track-total">{formatEUR(order.total_cents)} <span className="font-sans text-xs font-normal opacity-70">TTC</span></p>
+                  {order.vat_cents !== null && order.total_ht_cents !== null && <p className="text-xs opacity-70" data-testid="track-vat">HT {formatEUR(order.total_ht_cents)} · TVA {formatEUR(order.vat_cents)}</p>}
+                </div>
+                <PaymentBadge status={order.payment_status} testId="track-payment-badge" />
               </div>
-              <PaymentBadge status={order.payment_status} testId="track-payment-badge" />
+              {order.payment_status === "unpaid" && (
+                <p className="flex items-start gap-2 border-t border-white/15 pt-3 text-xs leading-relaxed text-sky-100" data-testid="track-bank-transfer-notice">
+                  <Landmark className="mt-0.5 size-4 shrink-0 text-sky-300" />
+                  <span>Le paiement s'effectue par virement bancaire. Merci de contacter votre magasin pour obtenir les coordonnées bancaires et les instructions de paiement.</span>
+                </p>
+              )}
             </div>
 
             <div className="rounded-2xl border bg-white p-5 shadow-sm">

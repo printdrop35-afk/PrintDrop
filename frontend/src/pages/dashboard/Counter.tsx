@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
-import { AlertTriangle, Banknote, Check, Copy, CreditCard, FileUp, Loader2, Printer, RotateCw, ScanLine, Smartphone, Trash2, Upload } from "lucide-react";
+import { AlertTriangle, Banknote, Check, Copy, CreditCard, FileUp, Landmark, Loader2, Printer, RotateCw, ScanLine, Smartphone, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,7 +35,7 @@ function CounterOrder({ order: initial, onDone }: { order: OrderOut; onDone: () 
   const [email, setEmail] = useState(o.customer_email ?? "");
   const refresh = (res: OrderOut) => { qc.setQueryData(["order", res.id], res); qc.invalidateQueries({ queryKey: ["orders"] }); };
   const status = useMutation({ mutationFn: (to: OrderStatus) => apiPost<OrderOut>(`/orders/${o.id}/status`, { status: to }), onSuccess: refresh, onError: (e) => toast.error(errorMessage(e)) });
-  const pay = useMutation({ mutationFn: (method: "cash" | "card_terminal") => apiPost<OrderOut>(`/orders/${o.id}/pay`, { method }), onSuccess: refresh, onError: (e) => toast.error(errorMessage(e)) });
+  const pay = useMutation({ mutationFn: (method: "cash" | "card_terminal" | "bank_transfer") => apiPost<OrderOut>(`/orders/${o.id}/pay`, { method }), onSuccess: refresh, onError: (e) => toast.error(errorMessage(e)) });
   const mail = useMutation({ mutationFn: () => apiPost(`/orders/${o.id}/scan-email`, { email }), onSuccess: () => toast.success("Lien envoyé par e-mail"), onError: (e) => toast.error(errorMessage(e)) });
   const job = o.copy_job ?? null;
   const [conf, setConf] = useState<{ originals: number; copies: number } | null>(null);
@@ -131,7 +131,8 @@ function CounterOrder({ order: initial, onDone }: { order: OrderOut; onDone: () 
       <div className="space-y-2" data-testid="counter-step-payment">
         <p className="text-xs font-semibold tracking-[0.15em] text-slate-500 uppercase">Étape 2 — Mode de paiement</p>
         {paid ? <p className="text-sm text-emerald-700" data-testid="counter-paid">Payé · {tk("method", o.payment_method ?? "cash")}</p> : (
-          <div className="grid max-w-sm grid-cols-2 gap-2">
+          <div className="grid max-w-lg grid-cols-1 gap-2 sm:grid-cols-3">
+            <Button variant="outline" className="h-11" disabled={pay.isPending || o.status === "printing" || !payable || o.status === "cancelled"} onClick={() => pay.mutate("bank_transfer")} data-testid="counter-pay-transfer"><Landmark className="size-4" /> Virement bancaire</Button>
             <Button variant="outline" className="h-11" disabled={pay.isPending || o.status === "printing" || !payable || o.status === "cancelled"} onClick={() => pay.mutate("cash")} data-testid="counter-pay-cash"><Banknote className="size-4" /> Espèce</Button>
             <Button variant="outline" className="h-11" disabled={pay.isPending || o.status === "printing" || !payable || o.status === "cancelled"} onClick={() => pay.mutate("card_terminal")} data-testid="counter-pay-card"><CreditCard className="size-4" /> Carte</Button>
           </div>

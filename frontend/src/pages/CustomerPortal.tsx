@@ -3,7 +3,7 @@ import { useRef, useState, type ChangeEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { FileText, ImageIcon, Loader2, MapPin, Minus, Plus, Trash2, UploadCloud, Copy, ScanLine, Sparkles, Tag , Palette } from "lucide-react";
+import { FileText, ImageIcon, Landmark, Loader2, MapPin, Minus, Plus, Trash2, UploadCloud, Copy, ScanLine, Sparkles, Tag, Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -234,6 +234,47 @@ export default function CustomerPortal() {
             Cette boutique n'accepte pas de commandes en ligne pour le moment.
           </div>
         )}
+        {shop && (
+          <section className="rounded-2xl border bg-white p-4 shadow-sm" data-testid="price-list-section">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold tracking-[0.15em] text-slate-500 uppercase">Grille tarifaire (TTC)</p>
+              {shop.pricing.duplex_discount_pct > 0 && (
+                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                  Recto-verso −{shop.pricing.duplex_discount_pct} %
+                </span>
+              )}
+            </div>
+            <div className="mt-3 space-y-2 text-sm">
+              {PAPER_SIZES.filter((s) => shop.pricing.print[s]?.active).map((s) => {
+                const c = shop.pricing.print[s];
+                return (
+                  <div key={s} className="flex items-center justify-between gap-2 border-b border-slate-100 pb-1.5 last:border-0 last:pb-0" data-testid={`price-list-print-${s}`}>
+                    <span className="font-medium text-ink">Impression {tk("paper", s)}</span>
+                    <span className="font-mono text-xs text-slate-700">N&B {formatEUR(c.bw)} · Couleur {formatEUR(c.color)} / p.</span>
+                  </div>
+                );
+              })}
+              <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-1.5" data-testid="price-list-scan">
+                <span className="font-medium text-ink">Numérisation (scan)</span>
+                <span className="font-mono text-xs text-slate-700">
+                  {formatEUR(shop.pricing.scan_cents)} / p.
+                  {shop.pricing.scan_color_cents ? ` (Couleur ${formatEUR(shop.pricing.scan_color_cents)} / p.)` : ""}
+                </span>
+              </div>
+              {shop.pricing.services.filter((sv) => sv.active).map((sv) => (
+                <div key={sv.id} className="flex items-start justify-between gap-3 border-b border-slate-100 pb-1.5 last:border-0 last:pb-0" data-testid={`price-list-service-${sv.id}`}>
+                  <div className="min-w-0">
+                    <p className="font-medium text-ink">{sv.name}</p>
+                    {sv.description && <p className="text-xs text-muted-foreground">{sv.description}</p>}
+                  </div>
+                  <span className="shrink-0 font-mono text-xs text-slate-700">
+                    {sv.price_from ? "à partir de " : ""}{formatEUR(sv.price_cents)} {tk("unit", sv.unit)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
         {shop?.accepting_orders && (
           <>
             <p className="text-sm font-semibold text-ink" data-testid="portal-choice-print">Imprimer un document existant</p>
@@ -346,7 +387,10 @@ export default function CustomerPortal() {
                 <Label htmlFor="cnote">Remarque (facultatif)</Label>
                 <Textarea id="cnote" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="Ex : agrafer chaque exemplaire" data-testid="customer-note-input" />
               </div>
-              <p className="text-xs text-muted-foreground">Paiement au comptoir lors du retrait (espèces ou carte). Le paiement en ligne arrive prochainement.</p>
+              <div className="flex gap-2.5 rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs leading-relaxed text-sky-950" data-testid="bank-transfer-notice">
+                <Landmark className="mt-0.5 size-4 shrink-0 text-azure" />
+                <p>Le paiement s'effectue par virement bancaire. Merci de contacter votre magasin pour obtenir les coordonnées bancaires et les instructions de paiement.</p>
+              </div>
             </section>
           </>
         )}

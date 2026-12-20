@@ -2,7 +2,8 @@ import { useEffect } from "react";
 
 const SITE = "https://printdrop.fr";
 
-type JsonLd = Record<string, unknown> | Record<string, unknown>[];
+type JsonLdBlock = Record<string, unknown>;
+type JsonLd = JsonLdBlock | JsonLdBlock[];
 
 interface SeoOptions {
   title: string;
@@ -139,7 +140,7 @@ export const WEBSITE_JSONLD = {
     "Logiciel de gestion pour cybercafé et reprographie : impression par QR code, gestion des commandes et des documents à imprimer.",
 };
 
-export function softwareAppJsonLd(path: string): JsonLd {
+export function softwareAppJsonLd(path: string): JsonLdBlock {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -159,7 +160,7 @@ export function softwareAppJsonLd(path: string): JsonLd {
   };
 }
 
-export function faqJsonLd(items: { q: string; a: string }[]): JsonLd {
+export function faqJsonLd(items: { q: string; a: string }[]): JsonLdBlock {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -171,7 +172,7 @@ export function faqJsonLd(items: { q: string; a: string }[]): JsonLd {
   };
 }
 
-export function breadcrumbJsonLd(crumbs: { name: string; path: string }[]): JsonLd {
+export function breadcrumbJsonLd(crumbs: { name: string; path: string }[]): JsonLdBlock {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",

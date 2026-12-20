@@ -52,7 +52,7 @@ const FAQ = [
   { q: "Que se passe-t-il si le fichier d'un client est illisible ou mal formaté ?", a: "Le fichier est vérifié dès l'envoi : un format non accepté ou un document illisible est refusé avec un message clair, et le client peut en envoyer un autre. Les fichiers Word (.docx) sont convertis en PDF ; vous voyez le document avant d'imprimer et pouvez annuler la commande si besoin." },
   { q: "Comment est calculé le prix ?", a: "Par le serveur, à partir des tarifs configurés par votre boutique (format, couleur, recto-verso, services, remises, minimum de commande). Le client voit le prix exact avant de valider et ne peut pas le modifier." },
   { q: "Puis-je gérer plusieurs boutiques et une équipe ?", a: "Oui. Vous créez des comptes employés avec des permissions adaptées, et selon votre offre vous gérez plusieurs boutiques, chacune avec son QR code et ses tarifs. Un journal d'audit garde la trace des actions." },
-  { q: "Le paiement en ligne est-il disponible ?", a: "Pas encore pour vos clients : aujourd'hui, ils paient au comptoir (espèces ou carte) et vous enregistrez le paiement dans PrintDrop. Le paiement en ligne est prévu sur la feuille de route." },
+  { q: "Comment s'effectue le paiement des commandes ?", a: "Le paiement s'effectue par virement bancaire (sur demande des coordonnées auprès du magasin) ou au comptoir lors du retrait, puis vous validez manuellement le règlement dans PrintDrop." },
   { q: "Combien de temps pour démarrer ?", a: SITE_CONFIG.startupTime || "[À compléter]" },
 ];
 
@@ -273,7 +273,7 @@ export default function LandingV2() {
             </div>
             {/* Note: « Le plus choisi » is a presentation highlight, not a usage statistic. */}
             <p className="mt-8 text-sm text-slate-600" data-testid="pricing-payment-note">
-              Le paiement en ligne pour vos clients arrive bientôt. Aujourd'hui, l'encaissement se fait au comptoir.
+              Le paiement s'effectue par virement bancaire ou au comptoir, sans passerelle de paiement en ligne.
             </p>
             <Link to="/roadmap" className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-azure hover:underline" data-testid="pricing-roadmap-link">Voir la feuille de route <ArrowRight className="size-3.5" /></Link>
           </div>

@@ -50,7 +50,7 @@ export function CashSummary({ shopId, day, live }: { shopId: string; day: string
             {tile("Carte", c.card_cents, c.card_count, CreditCard, "cash-summary-card")}
             {tile("Total encaissé", c.total_cents, c.total_count, Wallet, "cash-summary-total", true)}
           </div>
-          {c.other_count > 0 && <p className="text-xs text-muted-foreground" data-testid="cash-summary-other">Dont autres moyens (paiement en ligne) : {formatEUR(c.other_cents)} · {c.other_count} paiement(s)</p>}
+          {c.other_count > 0 && <p className="text-xs text-muted-foreground" data-testid="cash-summary-other">Dont autres moyens (virement bancaire et autres) : {formatEUR(c.other_cents)} · {c.other_count} paiement(s)</p>}
           {c.payments.length === 0 ? (
             <p className="text-sm text-muted-foreground" data-testid="cash-summary-empty">Aucun paiement enregistré ce jour-là.</p>
           ) : (

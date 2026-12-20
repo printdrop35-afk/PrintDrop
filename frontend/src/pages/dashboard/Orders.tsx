@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Banknote, CreditCard, FileText, Inbox } from "lucide-react";
+import { Banknote, CreditCard, FileText, Inbox, Landmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -142,11 +142,11 @@ function OrderSheet({ order, onClose, verifiedCode, onVerified }: { order: Order
 
               {o.payment_status === "unpaid" && o.status !== "cancelled" && can("orders:pay") && (
                 <div className="space-y-2" data-testid="step-payment">
-                  <p className="text-xs font-semibold tracking-[0.15em] text-slate-500 uppercase" data-testid="step-payment-title">Étape 2 — Mode de paiement</p>
-                  {o.status === "pending" && <p className="text-xs text-muted-foreground" data-testid="step-payment-hint">Choisissez d'abord le statut de la commande (étape 1).</p>}
-                  <div className="grid grid-cols-2 gap-2">
-                    <Button variant="outline" className="h-11" disabled={pay.isPending || o.status === "pending"} onClick={() => pay.mutate({ method: "cash" })} data-testid="mark-paid-cash-button"><Banknote className="size-4" /> Espèce</Button>
-                    <Button variant="outline" className="h-11" disabled={pay.isPending || o.status === "pending"} onClick={() => pay.mutate({ method: "card_terminal" })} data-testid="mark-paid-card-button"><CreditCard className="size-4" /> Carte</Button>
+                  <p className="text-xs font-semibold tracking-[0.15em] text-slate-500 uppercase" data-testid="step-payment-title">Étape 2 — Enregistrer le paiement</p>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    <Button variant="outline" className="h-11" disabled={pay.isPending} onClick={() => pay.mutate({ method: "bank_transfer" })} data-testid="mark-paid-transfer-button"><Landmark className="size-4" /> Virement bancaire</Button>
+                    <Button variant="outline" className="h-11" disabled={pay.isPending} onClick={() => pay.mutate({ method: "cash" })} data-testid="mark-paid-cash-button"><Banknote className="size-4" /> Espèce</Button>
+                    <Button variant="outline" className="h-11" disabled={pay.isPending} onClick={() => pay.mutate({ method: "card_terminal" })} data-testid="mark-paid-card-button"><CreditCard className="size-4" /> Carte</Button>
                   </div>
                 </div>
               )}

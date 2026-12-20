@@ -14,20 +14,18 @@ const ITEMS: Item[] = [
   { label: "Tableau de bord des commandes, code de suivi et page « Suivre une commande »", status: "Disponible" },
   { label: "Agent Windows : impression directe vers les imprimantes du PC", status: "Disponible", note: "à tester sur votre matériel pendant l'essai" },
   { label: "Photocopie et numérisation au comptoir via l'agent", status: "Disponible", note: "selon les pilotes de votre copieur / scanner" },
-  { label: "Encaissement au comptoir (espèces / carte) et reçu de retrait", status: "Disponible" },
+  { label: "Encaissement (virement bancaire, espèces, carte) et reçu de retrait", status: "Disponible" },
   { label: "Équipe avec permissions, multi-boutiques et journal d'audit", status: "Disponible" },
   { label: "Rapport quotidien par e-mail", status: "Disponible" },
   { label: "Message « commande prête » par e-mail", status: "Disponible" },
   { label: "Message « commande prête » par SMS", status: "À venir", note: "nécessite l'activation d'un fournisseur SMS" },
-  { label: "Paiement en ligne par les clients finaux", status: "À venir" },
-  { label: "Renouvellement automatique de l'abonnement", status: "À venir" },
   { label: "Installateur Windows signé (sans alerte de sécurité Windows)", status: "À venir" },
 ];
 
 export default function Roadmap() {
   useSeo({
     title: "Feuille de route PrintDrop — Avancement du logiciel d'impression",
-    description: "Transparence sur l'avancement du logiciel PrintDrop : QR code, gestion des commandes d'impression, agent Windows, paiement en ligne et fonctionnalités à venir.",
+    description: "Transparence sur l'avancement du logiciel PrintDrop : QR code, gestion des commandes d'impression, agent Windows et fonctionnalités à venir.",
     path: "/roadmap",
     jsonLd: breadcrumbJsonLd([{ name: "Accueil", path: "/" }, { name: "Feuille de route", path: "/roadmap" }]),
   });
